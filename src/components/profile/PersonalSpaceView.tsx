@@ -181,9 +181,9 @@ export const PersonalSpaceView: React.FC<PersonalSpaceViewProps> = ({
       )}
 
       {/* User Profile Header Card */}
-      <div className="bg-gradient-to-br from-[#12263F] via-slate-900 to-[#0A1626] rounded-3xl p-6 text-white shadow-xl border border-amber-500/30">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3.5">
+      <div className="bg-gradient-to-br from-[#12263F] via-slate-900 to-[#0A1626] rounded-3xl p-4 text-white shadow-xl border border-amber-500/30 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3.5">
             <button
               onClick={() => setIsEditingProfile(true)}
               className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400/20 to-amber-600/30 border border-amber-500/40 flex items-center justify-center text-3xl shadow-inner hover:scale-105 transition"
@@ -191,9 +191,9 @@ export const PersonalSpaceView: React.FC<PersonalSpaceViewProps> = ({
             >
               {profile.avatar}
             </button>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="font-cinzel font-bold text-xl text-white">
+                <h3 className="break-words font-cinzel font-bold text-lg text-white sm:text-xl">
                   {profile.name}
                 </h3>
                 <button
@@ -204,7 +204,7 @@ export const PersonalSpaceView: React.FC<PersonalSpaceViewProps> = ({
                   <Edit3 className="w-3.5 h-3.5" />
                 </button>
               </div>
-              <div className="flex items-center gap-2 mt-1">
+              <div className="flex flex-wrap items-center gap-2 mt-1">
                 <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold border border-emerald-500/30 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3" />
                   <span>
@@ -239,30 +239,30 @@ export const PersonalSpaceView: React.FC<PersonalSpaceViewProps> = ({
         </div>
 
         {/* Spiritual Stats Mini Banner */}
-        <div className="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-slate-800 text-center">
-          <div className="p-2 rounded-xl bg-slate-800/40 border border-slate-800">
+        <div className="grid grid-cols-3 gap-1.5 mt-5 pt-4 border-t border-slate-800 text-center sm:gap-2">
+          <div className="min-w-0 p-1.5 rounded-xl bg-slate-800/40 border border-slate-800 sm:p-2">
             <span className="font-cinzel font-bold text-base text-amber-300 block">
               {highlights.length}
             </span>
-            <span className="text-[10px] text-slate-400 uppercase tracking-wider">
+            <span className="block truncate text-[9px] text-slate-400 uppercase tracking-wide sm:text-[10px] sm:tracking-wider">
               {language === 'kr' ? 'Souliye' : 'Surlignages'}
             </span>
           </div>
 
-          <div className="p-2 rounded-xl bg-slate-800/40 border border-slate-800">
+          <div className="min-w-0 p-1.5 rounded-xl bg-slate-800/40 border border-slate-800 sm:p-2">
             <span className="font-cinzel font-bold text-base text-amber-300 block">
               {notes.length}
             </span>
-            <span className="text-[10px] text-slate-400 uppercase tracking-wider">
+            <span className="block truncate text-[9px] text-slate-400 uppercase tracking-wide sm:text-[10px] sm:tracking-wider">
               {language === 'kr' ? 'Nòt' : 'Notes'}
             </span>
           </div>
 
-          <div className="p-2 rounded-xl bg-slate-800/40 border border-slate-800">
+          <div className="min-w-0 p-1.5 rounded-xl bg-slate-800/40 border border-slate-800 sm:p-2">
             <span className="font-cinzel font-bold text-base text-amber-300 block">
               {favoriteSongs.length}
             </span>
-            <span className="text-[10px] text-slate-400 uppercase tracking-wider">
+            <span className="block truncate text-[9px] text-slate-400 uppercase tracking-wide sm:text-[10px] sm:tracking-wider">
               {language === 'kr' ? 'Chant' : 'Favoris'}
             </span>
           </div>

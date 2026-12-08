@@ -184,7 +184,7 @@ export const HomileticsWorkshopView: React.FC<HomileticsWorkshopViewProps> = ({
   return (
     <div className="max-w-4xl mx-auto px-4 pb-24 pt-2 space-y-4">
       {/* Top Header with Back Button */}
-      <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
         <button
           onClick={onBack}
           className="px-3.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-xs flex items-center gap-2 transition active:scale-95"
@@ -194,7 +194,7 @@ export const HomileticsWorkshopView: React.FC<HomileticsWorkshopViewProps> = ({
         </button>
 
         {/* Action badges: Save & Copy */}
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2">
           {savedMessage && (
             <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 animate-fadeIn">
               <Check className="w-3.5 h-3.5" />

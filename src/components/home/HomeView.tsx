@@ -378,7 +378,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               key={song.id}
               type="button"
               onClick={() => onNavigateToSongs(song.id)}
-              className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-sm transition hover:border-amber-500/40 hover:shadow-md dark:border-slate-800 dark:bg-[#0D1C30]"
+              className="group flex min-w-0 w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-sm transition hover:border-amber-500/40 hover:shadow-md dark:border-slate-800 dark:bg-[#0D1C30]"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-xs font-extrabold text-amber-700 dark:text-amber-300">
                 {song.number}

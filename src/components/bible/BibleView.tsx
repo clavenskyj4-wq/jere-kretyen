@@ -250,8 +250,8 @@ export const BibleView: React.FC<BibleViewProps> = ({
       )}
 
       {/* Tabs Switcher: Lecture / Plans de lecture + Back Button */}
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           {onBack && (
             <button
               onClick={onBack}
@@ -263,7 +263,7 @@ export const BibleView: React.FC<BibleViewProps> = ({
             </button>
           )}
 
-          <div className="flex items-center p-1 bg-slate-200/80 dark:bg-slate-800/80 rounded-xl text-xs font-semibold">
+          <div className="flex min-w-0 items-center p-1 bg-slate-200/80 dark:bg-slate-800/80 rounded-xl text-xs font-semibold">
             <button
               onClick={() => setActiveTab('read')}
               className={`py-1.5 px-3 rounded-lg transition-all flex items-center gap-1.5 ${
@@ -292,7 +292,7 @@ export const BibleView: React.FC<BibleViewProps> = ({
         {/* Quick Search Button */}
         <button
           onClick={() => setIsSearchModalOpen(true)}
-          className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-amber-400 hover:text-amber-500 transition shadow-sm active:scale-95 flex items-center gap-1.5 text-xs font-medium"
+          className="ml-auto shrink-0 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-amber-400 hover:text-amber-500 transition shadow-sm active:scale-95 flex items-center gap-1.5 text-xs font-medium"
           title="Rechercher"
         >
           <Search className="w-4 h-4 text-amber-500" />
@@ -322,7 +322,7 @@ export const BibleView: React.FC<BibleViewProps> = ({
       ) : (
         <>
           {/* Reader Control Bar */}
-          <div className="sticky top-16 z-30 bg-white/95 dark:bg-[#0A1626]/95 backdrop-blur-md py-2.5 px-3 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 mb-4 flex items-center justify-between gap-2">
+          <div className="sticky top-16 z-30 bg-white/95 dark:bg-[#0A1626]/95 backdrop-blur-md py-2.5 px-2 sm:px-3 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 mb-4 flex items-center justify-between gap-1.5 sm:gap-2">
             {/* Previous Chapter */}
             <button
               onClick={goToPreviousChapter}
@@ -335,9 +335,9 @@ export const BibleView: React.FC<BibleViewProps> = ({
             {/* Book & Chapter Selector Button */}
             <button
               onClick={() => setIsBookModalOpen(true)}
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-amber-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition active:scale-95"
+              className="flex min-w-0 flex-1 items-center justify-center gap-1 px-2 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-amber-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition active:scale-95 sm:flex-none sm:gap-2 sm:px-3.5"
             >
-              <span className="font-cinzel font-bold text-base sm:text-lg text-slate-900 dark:text-amber-300">
+              <span className="min-w-0 truncate font-cinzel font-bold text-sm text-slate-900 dark:text-amber-300 sm:text-lg">
                 {bookName} {currentChapter}
               </span>
               <span className="text-[10px] text-amber-600 dark:text-amber-400 uppercase tracking-wider font-semibold">
@@ -355,7 +355,7 @@ export const BibleView: React.FC<BibleViewProps> = ({
             </button>
 
             {/* Tools: Font size & Bilingual toggle */}
-            <div className="flex items-center gap-1 border-l border-slate-200 dark:border-slate-800 pl-2">
+            <div className="flex shrink-0 items-center gap-1 border-l border-slate-200 dark:border-slate-800 pl-1.5 sm:pl-2">
               {/* Font size toggle */}
               <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5 text-xs">
                 <button

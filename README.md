@@ -61,8 +61,8 @@ La Bible créole est mise en cache après son premier chargement réussi afin qu
 Le projet Android utilise Capacitor et embarque une compilation de l’application dans l’APK. Les contenus partagés et l’authentification continuent d’utiliser Supabase.
 
 1. Ouvrez la [dernière compilation APK réussie](https://github.com/clavenskyj4-wq/jere-kretyen/actions/runs/39980880279) et connectez-vous à GitHub si nécessaire.
-2. Dans la section **Artifacts**, cliquez sur `jere-kretyen-android-apk`. Le téléchargement est un fichier ZIP.
-3. Décompressez le ZIP et récupérez `app-debug.apk`. Vous pouvez transférer ce fichier sur le téléphone (USB, courriel ou stockage en nuage).
+2. Dans la section **Artifacts**, cliquez sur `Jere-Kretyen-APK`. Le téléchargement est un fichier ZIP.
+3. Décompressez le ZIP et récupérez `Jere-Kretyen.apk`. Vous pouvez transférer ce fichier sur le téléphone (USB, courriel ou stockage en nuage).
 4. Sur Android, ouvrez le fichier depuis **Fichiers** ou **Téléchargements**. Si Android bloque l’installation, ouvrez le réglage proposé et autorisez temporairement **l’installation d’applications inconnues** pour l’application utilisée (par exemple Chrome ou Fichiers), puis revenez au fichier et installez-le.
 5. Une fois l’installation terminée, vous pouvez désactiver cette autorisation. Lancez ensuite **Jere Kretyen** depuis l’écran d’accueil ou la liste des applications.
 

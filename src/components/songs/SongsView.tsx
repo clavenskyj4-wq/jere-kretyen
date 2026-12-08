@@ -780,29 +780,29 @@ export const SongsView: React.FC<SongsViewProps> = ({
         /* Song Catalog & Navigation */
         <div className="space-y-4">
           {/* Header & Quick Action Buttons */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               {onBack && (
                 <button
                   onClick={onBack}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-amber-500 hover:text-slate-950 transition active:scale-95 shadow-sm"
+                  className="flex shrink-0 items-center gap-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-amber-500 hover:text-slate-950 transition active:scale-95 shadow-sm"
                   title="Retour à l'accueil"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>{language === 'kr' ? 'Akèy' : 'Retour'}</span>
                 </button>
               )}
-              <div>
-                <h2 className="font-cinzel font-bold text-2xl text-slate-900 dark:text-white">
+              <div className="min-w-0">
+                <h2 className="truncate font-cinzel font-bold text-lg text-slate-900 dark:text-white sm:text-2xl">
                   {t.songs.title}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                   {t.songs.subtitle}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="ml-auto flex shrink-0 items-center gap-2">
               {/* Dial Numpad Button */}
               <button
                 onClick={() => setIsDialModalOpen(true)}
@@ -941,13 +941,13 @@ export const SongsView: React.FC<SongsViewProps> = ({
                   <div
                     key={song.id}
                     onClick={() => setSelectedSong(song)}
-                    className="p-4 rounded-2xl bg-white dark:bg-[#0D1C30] border border-slate-200 dark:border-slate-800 hover:border-amber-400/50 shadow-sm cursor-pointer transition flex items-center justify-between gap-3 group"
+                    className="min-w-0 p-4 rounded-2xl bg-white dark:bg-[#0D1C30] border border-slate-200 dark:border-slate-800 hover:border-amber-400/50 shadow-sm cursor-pointer transition flex items-center justify-between gap-3 group"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                       <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/10 to-amber-500/20 text-amber-600 dark:text-amber-400 font-cinzel font-bold text-sm flex items-center justify-center shrink-0 border border-amber-500/20">
                         #{song.number}
                       </span>
-                      <div>
+                      <div className="min-w-0 flex-1">
                         <h4 className="font-semibold text-sm text-slate-900 dark:text-white group-hover:text-amber-500 transition line-clamp-1">
                           {song.title}
                         </h4>
@@ -965,7 +965,7 @@ export const SongsView: React.FC<SongsViewProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                       {isFav && <Heart className="w-4 h-4 text-rose-500 fill-current" />}
                       <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
                         {song.verses.length} c.
