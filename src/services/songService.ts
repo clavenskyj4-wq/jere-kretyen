@@ -51,6 +51,14 @@ function normalizeSongRights(song: Song): Song {
 class SongService {
   private sharedSongs: Song[] = [];
 
+  private async cacheSongsOffline(songs: Song[]): Promise<void> {
+    try {
+      await offlineDataService.saveSongs(songs);
+    } catch (error) {
+      console.error('Les chants sont enregistrés, mais leur copie hors ligne n’a pas pu être mise à jour.', error);
+    }
+  }
+
   // Get all available songs (built-in + user added)
   getAllSongs(): Song[] {
     let customSongs: Song[] = [];
@@ -263,11 +271,11 @@ class SongService {
 
     if (adminBackendService.isConfigured()) {
       await adminBackendService.saveSharedSong(normalizedSong);
-      await offlineDataService.saveSongs([normalizedSong]);
       this.sharedSongs = [
         ...this.sharedSongs.filter(existing => existing.id !== normalizedSong.id),
         normalizedSong,
       ];
+      await this.cacheSongsOffline([normalizedSong]);
       return;
     }
 
@@ -276,7 +284,7 @@ class SongService {
     } catch {
       throw new Error('Le chant a été enregistré, mais sa copie locale n’a pas pu être mise à jour.');
     }
-    await offlineDataService.saveSongs([normalizedSong]);
+    await this.cacheSongsOffline([normalizedSong]);
   }
 
   async addCustomSongs(songs: Song[]): Promise<void> {
@@ -285,10 +293,10 @@ class SongService {
     const normalizedSongs = songs.map(normalizeSongRights);
     if (adminBackendService.isConfigured()) {
       await adminBackendService.saveSharedSongs(normalizedSongs);
-      await offlineDataService.saveSongs(normalizedSongs);
       const songsById = new Map(this.sharedSongs.map(song => [song.id, song]));
       normalizedSongs.forEach(song => songsById.set(song.id, song));
       this.sharedSongs = [...songsById.values()];
+      await this.cacheSongsOffline(normalizedSongs);
       return;
     }
 
@@ -307,7 +315,7 @@ class SongService {
     } catch {
       throw new Error('L’importation n’a pas pu être enregistrée dans le stockage local.');
     }
-    await offlineDataService.saveSongs(normalizedSongs);
+    await this.cacheSongsOffline(normalizedSongs);
   }
 }
 
