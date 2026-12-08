@@ -30,7 +30,7 @@ import {
   ChevronDown,
   X,
 } from 'lucide-react';
-import { HYMNAL_SECTIONS } from '../../data/sampleSongs';
+import { getHymnalSectionColor, HYMNAL_SECTIONS } from '../../data/sampleSongs';
 import { songService } from '../../services/songService';
 import { HymnalSection, Language, Song, SongCategory, WorshipList } from '../../types';
 import { TRANSLATIONS } from '../../i18n/translations';
@@ -87,6 +87,10 @@ export const SongsView: React.FC<SongsViewProps> = ({
 
   // Filter songs
   const songs = songService.searchSongs(searchQuery, selectedCategory, selectedSection);
+  const selectedSectionInfo = selectedSection === 'all'
+    ? null
+    : HYMNAL_SECTIONS.find(section => section.code === selectedSection) ?? null;
+  const selectedSectionCount = songs.length;
   const carouselSongs = songService.searchSongs('', 'all', 'all');
   const currentCarouselIndex = selectedSong
     ? carouselSongs.findIndex(song => song.id === selectedSong.id)
@@ -816,10 +820,18 @@ export const SongsView: React.FC<SongsViewProps> = ({
               htmlFor="hymnal-section"
               className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <span
+                className="flex h-8 w-8 items-center justify-center rounded-xl"
+                style={{
+                  color: selectedSectionInfo ? getHymnalSectionColor(selectedSectionInfo.code) : '#B7791F',
+                  backgroundColor: selectedSectionInfo
+                    ? `${getHymnalSectionColor(selectedSectionInfo.code)}1A`
+                    : '#B7791F1A',
+                }}
+              >
                 <BookMarked className="h-4 w-4" />
               </span>
-              {language === 'kr' ? 'Chwazi yon rekèy' : 'Choisir un recueil'}
+              {language === 'kr' ? 'Bibliyotèk kantik la' : 'Bibliothèque de cantiques'}
             </label>
             <div className="relative w-full sm:max-w-md">
               <select
@@ -832,7 +844,9 @@ export const SongsView: React.FC<SongsViewProps> = ({
                 }}
                 className="min-h-11 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-semibold text-slate-800 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               >
-                <option value="all">{language === 'kr' ? 'Tout rekèy yo' : 'Tous les recueils'}</option>
+                <option value="all">
+                  {language === 'kr' ? 'Tout rekèy yo — Fransè ak Kreyòl' : 'Tous les recueils — Français et créole'}
+                </option>
                 {HYMNAL_SECTIONS.map(section => (
                   <option key={section.code} value={section.code}>
                     {language === 'kr' ? section.labelKr : section.labelFr}
@@ -845,6 +859,15 @@ export const SongsView: React.FC<SongsViewProps> = ({
               />
             </div>
           </div>
+          <p aria-live="polite" className="flex items-center gap-2 px-1 text-[11px] text-slate-500 dark:text-slate-400">
+            <span
+              className="h-2.5 w-2.5 shrink-0 rounded-full"
+              style={{ backgroundColor: selectedSectionInfo ? getHymnalSectionColor(selectedSectionInfo.code) : '#B7791F' }}
+            />
+            {selectedSectionInfo
+              ? `${language === 'kr' ? selectedSectionInfo.labelKr : selectedSectionInfo.labelFr} · ${selectedSectionCount} ${language === 'kr' ? 'chant' : 'chant(s)'}`
+              : `${language === 'kr' ? 'Tout chant yo ansanm, an franse ak an kreyòl' : 'Tous les chants réunis, en français et en créole'} · ${selectedSectionCount} chant(s)`}
+          </p>
 
           {/* Category Filter Pills */}
           <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
@@ -886,8 +909,12 @@ export const SongsView: React.FC<SongsViewProps> = ({
                         <h4 className="font-semibold text-sm text-slate-900 dark:text-white group-hover:text-amber-500 transition line-clamp-1">
                           {song.title}
                         </h4>
-                        <p className="text-xs text-slate-400 line-clamp-1 mt-0.5">
-                          {song.section} • {song.verses[0]?.text[0]}
+                        <p className="flex items-center gap-1.5 text-xs text-slate-400 line-clamp-1 mt-0.5">
+                          <span
+                            className="inline-block h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: getHymnalSectionColor(song.sectionCode) }}
+                          />
+                          <span className="truncate">{song.section} • {song.verses[0]?.text[0]}</span>
                         </p>
                       </div>
                     </div>

@@ -17,8 +17,9 @@ import {
   History,
   Image as ImageIcon,
   KeyRound,
+  Search,
 } from 'lucide-react';
-import { HYMNAL_SECTIONS } from '../../data/sampleSongs';
+import { getHymnalSectionColor, HYMNAL_SECTIONS } from '../../data/sampleSongs';
 import { songService } from '../../services/songService';
 import { HymnalSection, Language, Song, SongCategory } from '../../types';
 import { TRANSLATIONS } from '../../i18n/translations';
@@ -65,6 +66,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ language, onBack }) => {
 
   // Song management state
   const [allSongs, setAllSongs] = useState<Song[]>(() => songService.getAllSongs());
+  const [songSearchQuery, setSongSearchQuery] = useState('');
   const [isEditingSong, setIsEditingSong] = useState(false);
   const [songForm, setSongForm] = useState<Partial<Song>>({
     number: 1,
@@ -86,6 +88,22 @@ export const AdminView: React.FC<AdminViewProps> = ({ language, onBack }) => {
   const [importJsonText, setImportJsonText] = useState('');
   const [importPreview, setImportPreview] = useState<Song[] | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+
+  const filteredAdminSongs = allSongs.filter(song => {
+    const query = songSearchQuery.trim().toLocaleLowerCase();
+    if (!query) return true;
+    const searchableText = [
+      song.number.toString(),
+      song.title,
+      song.titleKr,
+      song.section,
+      song.sectionCode,
+      ...song.verses.flatMap(verse => verse.text),
+      ...(song.chorus ?? []),
+    ].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+    const normalizedQuery = query.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return searchableText.includes(normalizedQuery);
+  });
 
   // Church announcements state
   const [announcements, setAnnouncements] = useState<string[]>(() => {
@@ -642,7 +660,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ language, onBack }) => {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h4 className="font-bold text-sm text-slate-800 dark:text-white">
-                  Répertoire des chants ({allSongs.length})
+                  Répertoire des chants ({filteredAdminSongs.length}{songSearchQuery ? ` / ${allSongs.length}` : ''})
                 </h4>
                 <button
                   onClick={() => {
@@ -665,6 +683,18 @@ export const AdminView: React.FC<AdminViewProps> = ({ language, onBack }) => {
                   <Plus className="w-4 h-4" />
                   <span>{language === 'kr' ? 'Ajoute yon chant' : 'Ajouter un chant'}</span>
                 </button>
+              </div>
+
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  value={songSearchQuery}
+                  onChange={event => setSongSearchQuery(event.target.value)}
+                  placeholder="Rechercher par numéro, titre, paroles ou recueil…"
+                  aria-label="Rechercher un chant à modifier"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                />
               </div>
 
               {/* Form Modal for Adding / Editing */}
@@ -817,17 +847,29 @@ export const AdminView: React.FC<AdminViewProps> = ({ language, onBack }) => {
 
               {/* List of existing songs with delete/edit */}
               <div className="space-y-2 max-h-96 overflow-y-auto">
-                {allSongs.map((song) => (
+                {filteredAdminSongs.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                    Aucun chant ne correspond à votre recherche.
+                  </p>
+                ) : filteredAdminSongs.map((song) => (
                   <div
                     key={song.id}
                     className="p-3 rounded-2xl bg-white dark:bg-[#0D1C30] border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs"
                   >
-                    <div className="flex items-center gap-2.5 truncate">
+                    <div className="flex min-w-0 items-center gap-2.5 truncate">
                       <span className="font-bold text-amber-500 shrink-0">#{song.number}</span>
-                      <span className="font-semibold text-slate-900 dark:text-white truncate">
-                        {song.title}
-                      </span>
-                      <span className="text-[10px] text-slate-400 shrink-0">({song.sectionCode})</span>
+                      <div className="min-w-0">
+                        <span className="block truncate font-semibold text-slate-900 dark:text-white">
+                          {song.title}
+                        </span>
+                        <span className="mt-0.5 flex items-center gap-1.5 truncate text-[10px] text-slate-400">
+                          <span
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: getHymnalSectionColor(song.sectionCode) }}
+                          />
+                          <span className="truncate">{song.section}</span>
+                        </span>
+                      </div>
                     </div>
 
                     <div className="flex items-center gap-1 shrink-0">
@@ -836,9 +878,11 @@ export const AdminView: React.FC<AdminViewProps> = ({ language, onBack }) => {
                           setSongForm(song);
                           setIsEditingSong(true);
                         }}
-                        className="p-1.5 text-slate-400 hover:text-amber-500 transition"
+                        aria-label={`Modifier ${song.title}`}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 font-semibold text-slate-600 transition hover:border-amber-500/50 hover:bg-amber-500/10 hover:text-amber-600 dark:border-slate-700 dark:text-slate-300 dark:hover:text-amber-300"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
+                        <span>Modifier</span>
                       </button>
                     </div>
                   </div>

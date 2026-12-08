@@ -27,6 +27,37 @@ export const HYMNAL_SECTIONS: { code: HymnalSection; labelFr: string; labelKr: s
   { code: 'NOUVO_KE', labelFr: 'Nouvo Kè & Chœurs de Louange', labelKr: 'Nouvo Kè & Koral Louwanj', short: 'KÈ' },
 ];
 
+const HYMNAL_SECTION_COLORS: Record<HymnalSection, string> = {
+  CE_FR: '#2563EB',
+  CE_KR: '#06B6D4',
+  EE_FR: '#7C3AED',
+  EE_KR: '#A855F7',
+  GA_FR: '#B45309',
+  GA_KR: '#EAB308',
+  HC_FR: '#DC2626',
+  HC_KR: '#F97316',
+  MJ_FR: '#DB2777',
+  MJ_KR: '#EC4899',
+  OR_FR: '#4F46E5',
+  OR_KR: '#6366F1',
+  RN_FR: '#059669',
+  RN_KR: '#10B981',
+  RNC_FR: '#0F766E',
+  RNC_KR: '#14B8A6',
+  VR_FR: '#9333EA',
+  VR_KR: '#C026D3',
+  MELODIES_FR: '#C2410C',
+  MELODIES_KR: '#D97706',
+  REVEILLONS_NOUS: '#65A30D',
+  HAITI_CHANTE: '#0891B2',
+  VOIX_DU_REVEIL: '#475569',
+  NOUVO_KE: '#BE123C',
+};
+
+export function getHymnalSectionColor(sectionCode: HymnalSection): string {
+  return HYMNAL_SECTION_COLORS[sectionCode];
+}
+
 export const SAMPLE_SONGS: Song[] = [
   // --- CHANTS D'ESPÉRANCE FRANÇAIS (CE_FR) ---
   {
