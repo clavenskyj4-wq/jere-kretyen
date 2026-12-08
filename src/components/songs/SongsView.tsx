@@ -59,7 +59,7 @@ export const SongsView: React.FC<SongsViewProps> = ({
   });
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSection, setSelectedSection] = useState<HymnalSection | 'all'>('all');
+  const [selectedSection, setSelectedSection] = useState<HymnalSection | 'all' | 'CE_ALL'>('CE_ALL');
   const [selectedCategory, setSelectedCategory] = useState<SongCategory | 'all'>('all');
   const [worshipMode, setWorshipMode] = useState(false);
   const [fontSize, setFontSize] = useState(20);
@@ -86,10 +86,21 @@ export const SongsView: React.FC<SongsViewProps> = ({
   const [, setSharedSongsVersion] = useState(0);
 
   // Filter songs
-  const songs = songService.searchSongs(searchQuery, selectedCategory, selectedSection);
+  const matchingSongs = songService.searchSongs(
+    searchQuery,
+    selectedCategory,
+    selectedSection === 'CE_ALL' ? 'all' : selectedSection
+  );
+  const songs = selectedSection === 'CE_ALL'
+    ? matchingSongs
+        .filter(song => song.sectionCode === 'CE_FR' || song.sectionCode === 'CE_KR')
+        .sort((a, b) => a.number - b.number || a.sectionCode.localeCompare(b.sectionCode))
+    : matchingSongs;
   const selectedSectionInfo = selectedSection === 'all'
     ? null
-    : HYMNAL_SECTIONS.find(section => section.code === selectedSection) ?? null;
+    : selectedSection === 'CE_ALL'
+      ? null
+      : HYMNAL_SECTIONS.find(section => section.code === selectedSection) ?? null;
   const selectedSectionCount = songs.length;
   const carouselSongs = songService.searchSongs('', 'all', 'all');
   const currentCarouselIndex = selectedSong
@@ -814,59 +825,97 @@ export const SongsView: React.FC<SongsViewProps> = ({
             />
           </div>
 
-          {/* Hymnal section selector */}
-          <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-[#0D1C30] sm:flex-row sm:items-center sm:justify-between">
-            <label
-              htmlFor="hymnal-section"
-              className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
-            >
-              <span
-                className="flex h-8 w-8 items-center justify-center rounded-xl"
-                style={{
-                  color: selectedSectionInfo ? getHymnalSectionColor(selectedSectionInfo.code) : '#B7791F',
-                  backgroundColor: selectedSectionInfo
-                    ? `${getHymnalSectionColor(selectedSectionInfo.code)}1A`
-                    : '#B7791F1A',
-                }}
+          {/* Chants d'Espérance is grouped with a combined view and language filters. */}
+          <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-[#0D1C30]">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                  <BookMarked className="h-4 w-4" />
+                </span>
+                <span>Chants d'Espérance</span>
+              </div>
+              <div
+                role="group"
+                aria-label={language === 'kr' ? "Chwazi lang Chants d'Espérance" : "Choisir la langue des Chants d'Espérance"}
+                className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-900 sm:w-auto"
               >
-                <BookMarked className="h-4 w-4" />
-              </span>
-              {language === 'kr' ? 'Bibliyotèk kantik la' : 'Bibliothèque de cantiques'}
-            </label>
-            <div className="relative w-full sm:max-w-md">
-              <select
-                id="hymnal-section"
-                value={selectedSection}
-                onChange={event => {
-                  const value = event.target.value;
-                  const section = HYMNAL_SECTIONS.find(item => item.code === value);
-                  setSelectedSection(value === 'all' ? 'all' : section?.code ?? 'all');
-                }}
-                className="min-h-11 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-semibold text-slate-800 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-              >
-                <option value="all">
-                  {language === 'kr' ? 'Tout rekèy yo — Fransè ak Kreyòl' : 'Tous les recueils — Français et créole'}
-                </option>
-                {HYMNAL_SECTIONS.map(section => (
-                  <option key={section.code} value={section.code}>
-                    {language === 'kr' ? section.labelKr : section.labelFr}
-                  </option>
+                {([
+                  { value: 'CE_ALL', labelFr: 'Global', labelKr: 'Global' },
+                  { value: 'CE_FR', labelFr: 'Français', labelKr: 'Fransè' },
+                  { value: 'CE_KR', labelFr: 'Créole', labelKr: 'Kreyòl' },
+                ] as const).map(option => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={selectedSection === option.value}
+                    onClick={() => setSelectedSection(option.value)}
+                    className={`min-h-10 rounded-lg px-3 text-xs font-semibold transition ${
+                      selectedSection === option.value
+                        ? 'bg-[#12263F] text-amber-300 shadow-sm'
+                        : 'text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {language === 'kr' ? option.labelKr : option.labelFr}
+                  </button>
                 ))}
-              </select>
-              <ChevronDown
-                aria-hidden="true"
-                className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-600 dark:text-amber-400"
-              />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <label
+                htmlFor="hymnal-section"
+                className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              >
+                {language === 'kr' ? 'Lòt rekèy' : 'Autres recueils'}
+              </label>
+              <div className="relative w-full sm:max-w-md">
+                <select
+                  id="hymnal-section"
+                  value={
+                    selectedSection === 'all'
+                      ? 'all'
+                      : selectedSection === 'CE_ALL' || selectedSection === 'CE_FR' || selectedSection === 'CE_KR'
+                        ? 'none'
+                        : selectedSection
+                  }
+                  onChange={event => {
+                    const value = event.target.value;
+                    const section = HYMNAL_SECTIONS.find(item => item.code === value);
+                    setSelectedSection(value === 'all' ? 'all' : section?.code ?? 'CE_ALL');
+                  }}
+                  className="min-h-11 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-semibold text-slate-800 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                >
+                  <option value="none">
+                    — Chants d'Espérance —
+                  </option>
+                  <option value="all">
+                    {language === 'kr' ? 'Tout rekèy yo' : 'Tous les recueils'}
+                  </option>
+                  {HYMNAL_SECTIONS.filter(section => section.code !== 'CE_FR' && section.code !== 'CE_KR').map(section => (
+                    <option key={section.code} value={section.code}>
+                      {language === 'kr' ? section.labelKr : section.labelFr}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-600 dark:text-amber-400"
+                />
+              </div>
             </div>
           </div>
           <p aria-live="polite" className="flex items-center gap-2 px-1 text-[11px] text-slate-500 dark:text-slate-400">
             <span
               className="h-2.5 w-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: selectedSectionInfo ? getHymnalSectionColor(selectedSectionInfo.code) : '#B7791F' }}
+              style={{
+                backgroundColor: selectedSectionInfo ? getHymnalSectionColor(selectedSectionInfo.code) : '#B7791F',
+              }}
             />
             {selectedSectionInfo
               ? `${language === 'kr' ? selectedSectionInfo.labelKr : selectedSectionInfo.labelFr} · ${selectedSectionCount} ${language === 'kr' ? 'chant' : 'chant(s)'}`
-              : `${language === 'kr' ? 'Tout chant yo ansanm, an franse ak an kreyòl' : 'Tous les chants réunis, en français et en créole'} · ${selectedSectionCount} chant(s)`}
+              : selectedSection === 'CE_ALL'
+                ? `${language === 'kr' ? "Tout kantik Chants d'Espérance yo, klase pa nimewo" : "Tous les chants d'Espérance, classés par numéro"} · ${selectedSectionCount} chant(s)`
+                : `${language === 'kr' ? 'Tout chant yo ansanm' : 'Tous les chants réunis'} · ${selectedSectionCount} chant(s)`}
           </p>
 
           {/* Category Filter Pills */}
@@ -910,11 +959,15 @@ export const SongsView: React.FC<SongsViewProps> = ({
                           {song.title}
                         </h4>
                         <p className="flex items-center gap-1.5 text-xs text-slate-400 line-clamp-1 mt-0.5">
-                          <span
-                            className="inline-block h-2 w-2 shrink-0 rounded-full"
-                            style={{ backgroundColor: getHymnalSectionColor(song.sectionCode) }}
-                          />
-                          <span className="truncate">{song.section} • {song.verses[0]?.text[0]}</span>
+                          {selectedSection !== 'CE_ALL' && (
+                            <span
+                              className="inline-block h-2 w-2 shrink-0 rounded-full"
+                              style={{ backgroundColor: getHymnalSectionColor(song.sectionCode) }}
+                            />
+                          )}
+                          <span className="truncate">
+                            {selectedSection === 'CE_ALL' ? song.verses[0]?.text[0] : `${song.section} • ${song.verses[0]?.text[0]}`}
+                          </span>
                         </p>
                       </div>
                     </div>
