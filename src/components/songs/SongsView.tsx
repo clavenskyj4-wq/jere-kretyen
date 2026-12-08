@@ -27,6 +27,7 @@ import {
   Italic,
   RotateCcw,
   ChevronRight,
+  ChevronDown,
   X,
 } from 'lucide-react';
 import { HYMNAL_SECTIONS } from '../../data/sampleSongs';
@@ -809,31 +810,40 @@ export const SongsView: React.FC<SongsViewProps> = ({
             />
           </div>
 
-          {/* Section Pills (Recueils) */}
-          <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-            <button
-              onClick={() => setSelectedSection('all')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
-                selectedSection === 'all'
-                  ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
-              }`}
+          {/* Hymnal section selector */}
+          <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-[#0D1C30] sm:flex-row sm:items-center sm:justify-between">
+            <label
+              htmlFor="hymnal-section"
+              className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
             >
-              {language === 'kr' ? 'Tout Recueil yo' : 'Tous les recueils'}
-            </button>
-            {HYMNAL_SECTIONS.map((sec) => (
-              <button
-                key={sec.code}
-                onClick={() => setSelectedSection(sec.code)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
-                  selectedSection === sec.code
-                    ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
-                }`}
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                <BookMarked className="h-4 w-4" />
+              </span>
+              {language === 'kr' ? 'Chwazi yon rekèy' : 'Choisir un recueil'}
+            </label>
+            <div className="relative w-full sm:max-w-md">
+              <select
+                id="hymnal-section"
+                value={selectedSection}
+                onChange={event => {
+                  const value = event.target.value;
+                  const section = HYMNAL_SECTIONS.find(item => item.code === value);
+                  setSelectedSection(value === 'all' ? 'all' : section?.code ?? 'all');
+                }}
+                className="min-h-11 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-semibold text-slate-800 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               >
-                {language === 'kr' ? sec.labelKr : sec.labelFr}
-              </button>
-            ))}
+                <option value="all">{language === 'kr' ? 'Tout rekèy yo' : 'Tous les recueils'}</option>
+                {HYMNAL_SECTIONS.map(section => (
+                  <option key={section.code} value={section.code}>
+                    {language === 'kr' ? section.labelKr : section.labelFr}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-600 dark:text-amber-400"
+              />
+            </div>
           </div>
 
           {/* Category Filter Pills */}
