@@ -21,6 +21,11 @@ import { Language, Song } from './types';
 import { Download, WifiOff, X } from 'lucide-react';
 import { ANDROID_BUILD_WORKFLOW_URL, AppUpdateInfo, checkForAppUpdate } from './services/appUpdateService';
 import { Capacitor } from '@capacitor/core';
+import { OfflineWelcome } from './components/layout/OfflineWelcome';
+import {
+  OFFLINE_PREPARATION_STORAGE_KEY,
+  OFFLINE_PREPARATION_VERSION,
+} from './services/offlinePreparationService';
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(() => storageService.getLanguage());
@@ -29,6 +34,14 @@ export default function App() {
   const [currentTab, setCurrentTab] = useState<TabType>('home');
   const [showAdmin, setShowAdmin] = useState(false);
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
+  const [showOfflineWelcome, setShowOfflineWelcome] = useState(() => {
+    try {
+      return localStorage.getItem(OFFLINE_PREPARATION_STORAGE_KEY) !== OFFLINE_PREPARATION_VERSION;
+    } catch (error) {
+      console.warn('Impossible de vérifier la préparation hors ligne.', error);
+      return false;
+    }
+  });
 
   // Navigation targets for Bible
   const [bibleTarget, setBibleTarget] = useState<{
@@ -299,6 +312,21 @@ export default function App() {
             </div>
           </section>
         </div>
+      )}
+      {showOfflineWelcome && (
+        <OfflineWelcome
+          language={language}
+          onComplete={prepared => {
+            if (prepared) {
+              try {
+                localStorage.setItem(OFFLINE_PREPARATION_STORAGE_KEY, OFFLINE_PREPARATION_VERSION);
+              } catch (error) {
+                console.error('Impossible d’enregistrer la fin de la préparation hors ligne.', error);
+              }
+            }
+            setShowOfflineWelcome(false);
+          }}
+        />
       )}
     </div>
   );

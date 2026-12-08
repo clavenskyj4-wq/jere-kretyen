@@ -1,6 +1,7 @@
 import { HYMNAL_SECTIONS, SAMPLE_SONGS } from '../data/sampleSongs';
 import { SUPPLEMENTAL_HYMNS } from '../data/hymnSupplement';
 import { adminBackendService } from './adminBackendService';
+import { offlineDataService } from './offlineDataService';
 import { HymnalSection, Song, SongCategory, SongRightsMetadata, WorshipList } from '../types';
 
 const STORAGE_KEYS = {
@@ -75,7 +76,34 @@ class SongService {
   }
 
   async refreshSharedSongs(): Promise<Song[]> {
-    this.sharedSongs = await adminBackendService.getSharedSongs();
+    try {
+      const sharedSongs = await adminBackendService.getSharedSongs();
+      this.sharedSongs = sharedSongs;
+      if (sharedSongs.length > 0) {
+        try {
+          await offlineDataService.saveSongs(sharedSongs);
+        } catch (error) {
+          console.error('Les chants sont chargés, mais leur sauvegarde hors ligne a échoué.', error);
+        }
+      } else {
+        try {
+          this.sharedSongs = await offlineDataService.getSongs();
+        } catch (error) {
+          console.error('Impossible de charger les chants enregistrés hors ligne.', error);
+        }
+      }
+    } catch (error) {
+      try {
+        this.sharedSongs = await offlineDataService.getSongs();
+        console.warn('Connexion indisponible : affichage des chants enregistrés hors ligne.', error);
+      } catch (storageError) {
+        console.error('Impossible de charger les chants partagés ou leur copie hors ligne.', {
+          networkError: error,
+          storageError,
+        });
+        throw storageError;
+      }
+    }
     return this.getAllSongs();
   }
 
@@ -235,6 +263,7 @@ class SongService {
 
     if (adminBackendService.isConfigured()) {
       await adminBackendService.saveSharedSong(normalizedSong);
+      await offlineDataService.saveSongs([normalizedSong]);
       this.sharedSongs = [
         ...this.sharedSongs.filter(existing => existing.id !== normalizedSong.id),
         normalizedSong,
@@ -247,6 +276,7 @@ class SongService {
     } catch {
       throw new Error('Le chant a été enregistré, mais sa copie locale n’a pas pu être mise à jour.');
     }
+    await offlineDataService.saveSongs([normalizedSong]);
   }
 
   async addCustomSongs(songs: Song[]): Promise<void> {
@@ -255,6 +285,7 @@ class SongService {
     const normalizedSongs = songs.map(normalizeSongRights);
     if (adminBackendService.isConfigured()) {
       await adminBackendService.saveSharedSongs(normalizedSongs);
+      await offlineDataService.saveSongs(normalizedSongs);
       const songsById = new Map(this.sharedSongs.map(song => [song.id, song]));
       normalizedSongs.forEach(song => songsById.set(song.id, song));
       this.sharedSongs = [...songsById.values()];
@@ -276,6 +307,7 @@ class SongService {
     } catch {
       throw new Error('L’importation n’a pas pu être enregistrée dans le stockage local.');
     }
+    await offlineDataService.saveSongs(normalizedSongs);
   }
 }
 

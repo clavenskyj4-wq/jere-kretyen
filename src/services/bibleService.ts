@@ -1,6 +1,7 @@
 import { BIBLE_BOOKS } from '../data/bibleBooks';
 import { DAILY_VERSES, getTodayVerse } from '../data/dailyVerses';
 import { OFFLINE_BIBLE_CHAPTERS } from '../data/sampleBibleText';
+import { offlineDataService } from './offlineDataService';
 import { BibleBook, ChapterData, DailyVerse, Language, Testament, Verse } from '../types';
 
 export interface SearchResult {
@@ -37,18 +38,36 @@ class BibleService {
     this.loadingHaitianPromise = (async () => {
       try {
         const res = await fetch(`${import.meta.env.BASE_URL}data/bible_ht.json`);
-        if (res.ok) {
-          const json = await res.json();
-          this.haitianBibleData = json;
-          return json;
+        if (!res.ok) {
+          throw new Error(`Le fichier de la Bible créole a répondu avec le statut ${res.status}.`);
         }
+        const json: unknown = await res.json();
+        const validBible = Array.isArray(json) &&
+          json.length === BIBLE_BOOKS.length &&
+          json.every((book): book is HaitianBibleBook =>
+            Boolean(
+              book &&
+              typeof book === 'object' &&
+              Array.isArray(book.chapters) &&
+              book.chapters.every((chapter: unknown) =>
+                Array.isArray(chapter) && chapter.every((verse: unknown) => typeof verse === 'string')
+              )
+            )
+          );
+        if (!validBible) {
+          throw new Error('Le fichier de la Bible créole est incomplet ou invalide.');
+        }
+        this.haitianBibleData = json;
+        return this.haitianBibleData;
       } catch (e) {
-        console.warn('Could not load local bible_ht.json', e);
+        console.warn('Impossible de charger le fichier local de la Bible créole.', e);
       }
       return null;
     })();
 
-    return this.loadingHaitianPromise;
+    const bible = await this.loadingHaitianPromise;
+    if (!bible) this.loadingHaitianPromise = null;
+    return bible;
   }
 
   // Get Haitian Creole text for a specific book, chapter and verse
@@ -77,6 +96,54 @@ class BibleService {
     return chapter.verses.some(
       verse => verse.text.trim().length > 0 && !verse.text.trim().startsWith('[LSG 1910')
     );
+  }
+
+  private async fetchFrenchChapter(
+    book: BibleBook,
+    chapter: number,
+    htBible: HaitianBibleBook[] | null
+  ): Promise<ChapterData> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(
+        `https://bolls.life/get-chapter/FRLSG/${book.number}/${chapter}/`,
+        { signal: controller.signal }
+      );
+      if (!response.ok) {
+        throw new Error(`Le serveur biblique a répondu avec le statut ${response.status}.`);
+      }
+
+      const apiJson: unknown = await response.json();
+      if (!Array.isArray(apiJson) || apiJson.length === 0) {
+        throw new Error('Le serveur biblique n’a pas renvoyé les versets du chapitre.');
+      }
+
+      const verses: Verse[] = apiJson.map((item: { verse: number; text: string }) => ({
+        verse: item.verse,
+        text: item.text
+          .replace(/<[^>]*>/g, '')
+          .replace(/&nbsp;/g, ' ')
+          .replace(/&amp;/g, '&')
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .trim(),
+        textKr: this.getCreoleVerseText(htBible, book.number, chapter, item.verse),
+      }));
+
+      const chapterData: ChapterData = {
+        bookId: book.id,
+        chapter,
+        translation: 'LSG1910',
+        verses,
+      };
+      if (!this.hasFrenchText(chapterData)) {
+        throw new Error('Le texte français de ce chapitre est vide.');
+      }
+      return chapterData;
+    } finally {
+      clearTimeout(timeoutId);
+    }
   }
 
   // Get all books, optionally filtered by testament
@@ -149,6 +216,27 @@ class BibleService {
       // ignore
     }
 
+    try {
+      const offlineChapter = await offlineDataService.getChapter(bookId, chapter);
+      const hasCreoleText = offlineChapter?.verses?.some(verse => Boolean(verse.textKr?.trim())) ?? false;
+      if (offlineChapter?.verses?.length && (
+        this.hasFrenchText(offlineChapter) ||
+        (typeof navigator !== 'undefined' && !navigator.onLine && hasCreoleText)
+      )) {
+        if (book && htBible) {
+          offlineChapter.verses.forEach(verse => {
+            if (!verse.textKr) {
+              verse.textKr = this.getCreoleVerseText(htBible, book.number, chapter, verse.verse);
+            }
+          });
+        }
+        this.cache.set(key, offlineChapter);
+        return offlineChapter;
+      }
+    } catch (error) {
+      console.warn('Impossible de lire le chapitre enregistré hors ligne.', error);
+    }
+
     // 3. Fetch French Louis Segond 1910 text via Bolls API (FRLSG)
     if (book) {
       try {
@@ -192,6 +280,11 @@ class BibleService {
               if (this.hasFrenchText(chapterData)) {
                 this.cache.set(key, chapterData);
                 try {
+                  await offlineDataService.saveChapter(chapterData);
+                } catch (error) {
+                  console.warn('Impossible d’enregistrer le chapitre pour une lecture hors ligne.', error);
+                }
+                try {
                   localStorage.setItem(`bible_chapter_${key}`, JSON.stringify(chapterData));
                 } catch {
                   // Local storage quota exceeded
@@ -226,6 +319,11 @@ class BibleService {
           translation: 'LSG1910',
           verses,
         };
+        try {
+          await offlineDataService.saveChapter(chData);
+        } catch (error) {
+          console.warn('Impossible d’enregistrer le chapitre créole hors ligne.', error);
+        }
         return chData;
       }
     }
@@ -433,6 +531,55 @@ class BibleService {
 
   getVersetDuJour(): DailyVerse {
     return getTodayVerse();
+  }
+
+  async prepareOfflineBible(
+    onProgress?: (completed: number, total: number, currentReference: string) => void
+  ): Promise<{ total: number; saved: number; failed: string[]; creoleBibleAvailable: boolean }> {
+    let htBible: HaitianBibleBook[] | null = null;
+    try {
+      htBible = await this.getHaitianBible();
+    } catch (error) {
+      console.warn('Impossible de charger la Bible créole pour le mode hors ligne.', error);
+    }
+    const creoleBibleAvailable = Boolean(htBible);
+
+    const tasks = BIBLE_BOOKS.flatMap(book =>
+      Array.from({ length: book.chaptersCount }, (_, index) => ({
+        book,
+        chapter: index + 1,
+      }))
+    );
+    const failed: string[] = [];
+    let completed = 0;
+    let saved = 0;
+    let nextTask = 0;
+    const workerCount = Math.min(4, tasks.length);
+
+    const worker = async () => {
+      while (nextTask < tasks.length) {
+        const task = tasks[nextTask];
+        nextTask += 1;
+        const reference = `${task.book.nameFr} ${task.chapter}`;
+        try {
+          const chapterData = await this.fetchFrenchChapter(task.book, task.chapter, htBible);
+          if (!chapterData.verses.some(verse => Boolean(verse.textKr?.trim()))) {
+            throw new Error('Le texte créole de ce chapitre n’est pas disponible.');
+          }
+          await offlineDataService.saveChapter(chapterData);
+          saved += 1;
+        } catch (error) {
+          failed.push(reference);
+          console.warn(`Échec de la préparation hors ligne de ${reference}.`, error);
+        } finally {
+          completed += 1;
+          onProgress?.(completed, tasks.length, reference);
+        }
+      }
+    };
+
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+    return { total: tasks.length, saved, failed, creoleBibleAvailable };
   }
 
   async downloadCoreChapters(onProgress?: (progress: number) => void): Promise<number> {

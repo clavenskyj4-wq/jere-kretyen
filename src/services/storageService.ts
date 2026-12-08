@@ -1,4 +1,5 @@
 import { Bookmark, Language, VerseHighlight, VerseNote } from '../types';
+import { offlineDataService } from './offlineDataService';
 
 export interface AppPalette {
   primary: string;
@@ -305,11 +306,12 @@ export const storageService = {
   },
 
   // Clear all data
-  clearAll(): void {
+  async clearAll(): Promise<void> {
     try {
       localStorage.clear();
     } catch (e) {
-      console.warn('Failed to clear storage', e);
+      throw new Error('Impossible d’effacer les préférences enregistrées.', { cause: e });
     }
+    await offlineDataService.clear();
   }
 };

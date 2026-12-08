@@ -17,10 +17,10 @@ import {
 import { Language } from '../../types';
 import { TRANSLATIONS } from '../../i18n/translations';
 import { APP_PALETTES, AppPalette, storageService } from '../../services/storageService';
-import { bibleService } from '../../services/bibleService';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { AboutPrivacyView } from './AboutPrivacyView';
 import { useBrandIcon } from '../../hooks/useBrandIcon';
+import { offlinePreparationService } from '../../services/offlinePreparationService';
 
 interface MoreViewProps {
   language: Language;
@@ -50,6 +50,8 @@ export const MoreView: React.FC<MoreViewProps> = ({
   const [fontSize, setFontSize] = useState<number>(() => storageService.getFontSize());
   const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const [downloadMessage, setDownloadMessage] = useState('');
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const [showAboutPrivacy, setShowAboutPrivacy] = useState(false);
 
   const handleFontSizeChange = (size: number) => {
@@ -58,20 +60,40 @@ export const MoreView: React.FC<MoreViewProps> = ({
   };
 
   const handleDownloadAll = async () => {
-    setDownloadProgress(10);
-    const count = await bibleService.downloadCoreChapters((prog) => {
-      setDownloadProgress(prog);
-    });
-    setDownloadSuccess(true);
-    setTimeout(() => {
-      setDownloadProgress(null);
-    }, 2000);
+    setDownloadProgress(1);
+    setDownloadSuccess(false);
+    setDownloadError(null);
+    try {
+      const result = await offlinePreparationService.prepare(progress => {
+        setDownloadProgress(progress.percent);
+        setDownloadMessage(progress.detail);
+      });
+      if (result.failedChapters.length > 0 || !result.creoleBibleAvailable) {
+        const issues = [
+          `${result.chaptersSaved}/${result.chaptersTotal} chapitres prêts`,
+          result.failedChapters.length > 0 ? `${result.failedChapters.length} échec(s)` : '',
+          !result.creoleBibleAvailable ? 'Bible créole indisponible' : '',
+        ].filter(Boolean);
+        setDownloadError(issues.join(' · '));
+        return;
+      }
+      setDownloadSuccess(true);
+    } catch (error) {
+      setDownloadError(error instanceof Error ? error.message : 'Le téléchargement hors ligne a échoué.');
+    } finally {
+      setTimeout(() => setDownloadProgress(null), 2000);
+    }
   };
 
-  const handleClearData = () => {
+  const handleClearData = async () => {
     if (window.confirm(t.settings.clearAllConfirm)) {
-      storageService.clearAll();
-      window.location.reload();
+      try {
+        await storageService.clearAll();
+        window.location.reload();
+      } catch (error) {
+        console.error('Impossible d’effacer toutes les données de l’appareil.', error);
+        window.alert(error instanceof Error ? error.message : 'Impossible d’effacer les données.');
+      }
     }
   };
 
@@ -333,9 +355,13 @@ export const MoreView: React.FC<MoreViewProps> = ({
               </div>
               <div>
                 <h4 className="font-semibold text-sm text-slate-900 dark:text-white">
-                  {t.bible.downloadOffline}
+                  {language === 'kr' ? 'Prepare tout aplikasyon an san entènèt' : 'Préparer toute l’application hors ligne'}
                 </h4>
-                <p className="text-xs text-slate-400">{t.bible.downloadOfflineDesc}</p>
+                <p className="text-xs text-slate-400">
+                  {language === 'kr'
+                    ? 'Sove chante yo ak tout chapit Labib yo sou aparèy sa a.'
+                    : 'Enregistre les chants et les chapitres de la Bible sur cet appareil.'}
+                </p>
               </div>
             </div>
 
@@ -346,7 +372,7 @@ export const MoreView: React.FC<MoreViewProps> = ({
             >
               {downloadSuccess ? (
                 <span className="flex items-center gap-1 text-slate-950">
-                  <Check className="w-3.5 h-3.5" /> Prêt
+                  <Check className="w-3.5 h-3.5" /> {language === 'kr' ? 'Pare' : 'Prêt'}
                 </span>
               ) : downloadProgress !== null ? (
                 `${downloadProgress}%`
@@ -355,6 +381,24 @@ export const MoreView: React.FC<MoreViewProps> = ({
               )}
             </button>
           </div>
+          {downloadProgress !== null && (
+            <div className="space-y-1.5">
+              <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-[width]"
+                  style={{ width: `${downloadProgress}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {downloadProgress}% · {downloadMessage}
+              </p>
+            </div>
+          )}
+          {downloadError && (
+            <p role="alert" className="text-xs leading-5 text-rose-600 dark:text-rose-300">
+              {downloadError}
+            </p>
+          )}
         </div>
       </div>
 
