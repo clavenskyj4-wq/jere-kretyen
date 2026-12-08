@@ -52,6 +52,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ language, onBack }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isImportingSongs, setIsImportingSongs] = useState(false);
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
@@ -247,16 +248,19 @@ export const AdminView: React.FC<AdminViewProps> = ({ language, onBack }) => {
   };
 
   const handleConfirmImport = async () => {
-    if (!importPreview || importPreview.length === 0) return;
+    if (!importPreview || importPreview.length === 0 || isImportingSongs) return;
+    setIsImportingSongs(true);
     setActionError(null);
     try {
-      for (const song of importPreview) await songService.addCustomSong(song);
+      await songService.addCustomSongs(importPreview);
       setAllSongs(songService.getAllSongs());
       setImportPreview(null);
       setImportJsonText('');
       showToast(language === 'kr' ? 'Tout chant yo enpòte avèk siksè !' : 'Importation en masse réussie !');
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'L’importation a échoué; certains chants peuvent déjà être enregistrés.');
+    } finally {
+      setIsImportingSongs(false);
     }
   };
 
@@ -891,10 +895,11 @@ export const AdminView: React.FC<AdminViewProps> = ({ language, onBack }) => {
                 {importPreview && (
                   <button
                     onClick={handleConfirmImport}
-                    className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow"
+                    disabled={isImportingSongs}
+                    className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Check className="w-3.5 h-3.5" />
-                    <span>Confirmer l'import ({importPreview.length} chants)</span>
+                    <span>{isImportingSongs ? 'Importation…' : `Confirmer l'import (${importPreview.length} chants)`}</span>
                   </button>
                 )}
               </div>

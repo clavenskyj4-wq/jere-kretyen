@@ -176,12 +176,22 @@ export const adminBackendService = {
 
   async getSharedSongs(): Promise<Song[]> {
     if (!client) return [];
-    const { data, error } = await client
-      .from('shared_songs')
-      .select('song')
-      .order('updated_at', { ascending: false });
-    if (error) throw error;
-    return (data ?? []).map(row => row.song as Song);
+    const pageSize = 500;
+    const songs: Song[] = [];
+    let offset = 0;
+
+    while (true) {
+      const { data, error } = await client
+        .from('shared_songs')
+        .select('song')
+        .order('id', { ascending: true })
+        .range(offset, offset + pageSize - 1);
+      if (error) throw error;
+      const rows = data ?? [];
+      songs.push(...rows.map(row => row.song as Song));
+      if (rows.length < pageSize) return songs;
+      offset += rows.length;
+    }
   },
 
   async saveSharedSong(song: Song): Promise<void> {
@@ -193,6 +203,32 @@ export const adminBackendService = {
       await this.logActivity('song_saved', { songNumber: song.number });
     } catch {
       throw new Error('Le chant a été enregistré, mais son événement n’a pas pu être ajouté à l’historique.');
+    }
+  },
+
+  async saveSharedSongs(songs: Song[]): Promise<void> {
+    if (songs.length === 0) return;
+
+    const batchSize = 100;
+    let savedCount = 0;
+    try {
+      for (let index = 0; index < songs.length; index += batchSize) {
+        const batch = songs.slice(index, index + batchSize);
+        const { error } = await requireClient()
+          .from('shared_songs')
+          .upsert(batch.map(song => ({ id: song.id, song })), { onConflict: 'id' });
+        if (error) throw error;
+        savedCount += batch.length;
+      }
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : 'erreur inconnue';
+      throw new Error(`Importation interrompue : ${savedCount} chant(s) enregistrés sur ${songs.length}. ${reason}`);
+    }
+
+    try {
+      await this.logActivity('songs_imported', { count: songs.length });
+    } catch {
+      throw new Error(`Les ${songs.length} chants sont enregistrés, mais l’événement d’importation n’a pas pu être ajouté à l’historique.`);
     }
   },
 

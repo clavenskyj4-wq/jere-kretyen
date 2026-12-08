@@ -248,6 +248,35 @@ class SongService {
       throw new Error('Le chant a été enregistré, mais sa copie locale n’a pas pu être mise à jour.');
     }
   }
+
+  async addCustomSongs(songs: Song[]): Promise<void> {
+    if (songs.length === 0) return;
+
+    const normalizedSongs = songs.map(normalizeSongRights);
+    if (adminBackendService.isConfigured()) {
+      await adminBackendService.saveSharedSongs(normalizedSongs);
+      const songsById = new Map(this.sharedSongs.map(song => [song.id, song]));
+      normalizedSongs.forEach(song => songsById.set(song.id, song));
+      this.sharedSongs = [...songsById.values()];
+      return;
+    }
+
+    let customList: Song[] = [];
+    try {
+      const stored = localStorage.getItem(STORAGE_KEYS.CUSTOM_SONGS);
+      if (stored) customList = JSON.parse(stored);
+    } catch {
+      // ignore
+    }
+
+    const songsById = new Map(customList.map(song => [song.id, song]));
+    normalizedSongs.forEach(song => songsById.set(song.id, song));
+    try {
+      localStorage.setItem(STORAGE_KEYS.CUSTOM_SONGS, JSON.stringify([...songsById.values()]));
+    } catch {
+      throw new Error('L’importation n’a pas pu être enregistrée dans le stockage local.');
+    }
+  }
 }
 
 export const songService = new SongService();

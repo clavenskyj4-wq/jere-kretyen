@@ -100,9 +100,25 @@ export interface ReadingPlanDay {
 export type HymnalSection =
   | 'CE_FR' // Chants d'Espérance Français
   | 'CE_KR' // Chants d'Espérance Créole
+  | 'EE_FR' // Échos des Élus Français
+  | 'EE_KR' // Échos des Élus Créole
+  | 'GA_FR' // Gloire à l'Agneau Français
+  | 'GA_KR' // Gloire à l'Agneau Créole
+  | 'HC_FR' // Haïti Chante Français
+  | 'HC_KR' // Haïti Chante Créole
+  | 'MJ_FR' // Mélodies Joyeuses Français
+  | 'MJ_KR' // Mélodies Joyeuses Créole
   | 'MELODIES_FR' // Mélodies Joyeuses Français
   | 'MELODIES_KR' // Mélodies Joyeuses Créole
+  | 'OR_FR' // L'ombre du Réveil Français
+  | 'OR_KR' // L'ombre du Réveil Créole
+  | 'RN_FR' // Réveillons-Nous Français
+  | 'RN_KR' // Réveillons-Nous Créole
+  | 'RNC_FR' // Réveillons-Nous Chrétiens Français
+  | 'RNC_KR' // Réveillons-Nous Chrétiens Créole
   | 'REVEILLONS_NOUS' // Réveillons-Nous
+  | 'VR_FR' // La Voix du Réveil Français
+  | 'VR_KR' // La Voix du Réveil Créole
   | 'VOIX_DU_REVEIL' // La Voix du Réveil
   | 'HAITI_CHANTE' // Haïti Chante avec Radio Lumière
   | 'NOUVO_KE'; // Nouvo Kè & Chœurs
