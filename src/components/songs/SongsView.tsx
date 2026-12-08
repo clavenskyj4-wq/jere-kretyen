@@ -30,9 +30,9 @@ import {
   ChevronDown,
   X,
 } from 'lucide-react';
-import { getHymnalSectionColor, HYMNAL_SECTIONS } from '../../data/sampleSongs';
+import { getHymnalSectionColor, HYMNAL_COLLECTIONS, HYMNAL_SECTIONS } from '../../data/sampleSongs';
 import { songService } from '../../services/songService';
-import { HymnalSection, Language, Song, SongCategory, WorshipList } from '../../types';
+import { Language, Song, SongCategory, WorshipList } from '../../types';
 import { TRANSLATIONS } from '../../i18n/translations';
 import { HymnDialModal } from './HymnDialModal';
 import { WorshipListsModal } from './WorshipListsModal';
@@ -59,7 +59,8 @@ export const SongsView: React.FC<SongsViewProps> = ({
   });
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSection, setSelectedSection] = useState<HymnalSection | 'all' | 'CE_ALL'>('CE_ALL');
+  const [selectedCollectionId, setSelectedCollectionId] = useState('CE');
+  const [collectionLanguage, setCollectionLanguage] = useState<'all' | 'fr' | 'kr'>('all');
   const [selectedCategory, setSelectedCategory] = useState<SongCategory | 'all'>('all');
   const [worshipMode, setWorshipMode] = useState(false);
   const [fontSize, setFontSize] = useState(20);
@@ -86,21 +87,32 @@ export const SongsView: React.FC<SongsViewProps> = ({
   const [, setSharedSongsVersion] = useState(0);
 
   // Filter songs
-  const matchingSongs = songService.searchSongs(
-    searchQuery,
-    selectedCategory,
-    selectedSection === 'CE_ALL' ? 'all' : selectedSection
-  );
-  const songs = selectedSection === 'CE_ALL'
-    ? matchingSongs
-        .filter(song => song.sectionCode === 'CE_FR' || song.sectionCode === 'CE_KR')
-        .sort((a, b) => a.number - b.number || a.sectionCode.localeCompare(b.sectionCode))
-    : matchingSongs;
-  const selectedSectionInfo = selectedSection === 'all'
-    ? null
-    : selectedSection === 'CE_ALL'
-      ? null
-      : HYMNAL_SECTIONS.find(section => section.code === selectedSection) ?? null;
+  const matchingSongs = songService.searchSongs(searchQuery, selectedCategory, 'all');
+  const selectedCollection = HYMNAL_COLLECTIONS.find(collection => collection.id === selectedCollectionId);
+  const selectedCollectionCodes = selectedCollection
+    ? collectionLanguage === 'fr' && selectedCollection.frenchCodes
+      ? selectedCollection.frenchCodes
+      : collectionLanguage === 'kr' && selectedCollection.creoleCodes
+        ? selectedCollection.creoleCodes
+        : selectedCollection.sectionCodes
+    : null;
+  const songs = matchingSongs
+    .filter(song => !selectedCollectionCodes || selectedCollectionCodes.includes(song.sectionCode))
+    .sort((a, b) => a.number - b.number || a.sectionCode.localeCompare(b.sectionCode));
+  const selectedSectionInfo = collectionLanguage !== 'all' && selectedCollectionCodes?.length === 1
+    ? HYMNAL_SECTIONS.find(section => section.code === selectedCollectionCodes[0]) ?? null
+    : null;
+  const isGlobalView = collectionLanguage === 'all';
+  const collectionLanguageLabel = collectionLanguage === 'fr'
+    ? (language === 'kr' ? 'Fransè' : 'Français')
+    : collectionLanguage === 'kr'
+      ? (language === 'kr' ? 'Kreyòl' : 'Créole')
+      : (language === 'kr' ? 'Global' : 'Global');
+  const songsSummary = selectedSectionInfo
+    ? (language === 'kr' ? selectedSectionInfo.labelKr : selectedSectionInfo.labelFr)
+    : selectedCollection
+      ? `${language === 'kr' ? selectedCollection.labelKr : selectedCollection.labelFr} — ${collectionLanguageLabel}`
+      : (language === 'kr' ? 'Tout rekèy yo ansanm — Global' : 'Tous les recueils réunis — Global');
   const selectedSectionCount = songs.length;
   const carouselSongs = songService.searchSongs('', 'all', 'all');
   const currentCarouselIndex = selectedSong
@@ -825,75 +837,33 @@ export const SongsView: React.FC<SongsViewProps> = ({
             />
           </div>
 
-          {/* Chants d'Espérance is grouped with a combined view and language filters. */}
           <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-[#0D1C30]">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <label
+                htmlFor="hymnal-collection"
+                className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              >
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
                   <BookMarked className="h-4 w-4" />
                 </span>
-                <span>Chants d'Espérance</span>
-              </div>
-              <div
-                role="group"
-                aria-label={language === 'kr' ? "Chwazi lang Chants d'Espérance" : "Choisir la langue des Chants d'Espérance"}
-                className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-900 sm:w-auto"
-              >
-                {([
-                  { value: 'CE_ALL', labelFr: 'Global', labelKr: 'Global' },
-                  { value: 'CE_FR', labelFr: 'Français', labelKr: 'Fransè' },
-                  { value: 'CE_KR', labelFr: 'Créole', labelKr: 'Kreyòl' },
-                ] as const).map(option => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-pressed={selectedSection === option.value}
-                    onClick={() => setSelectedSection(option.value)}
-                    className={`min-h-10 rounded-lg px-3 text-xs font-semibold transition ${
-                      selectedSection === option.value
-                        ? 'bg-[#12263F] text-amber-300 shadow-sm'
-                        : 'text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800'
-                    }`}
-                  >
-                    {language === 'kr' ? option.labelKr : option.labelFr}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <label
-                htmlFor="hymnal-section"
-                className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
-              >
-                {language === 'kr' ? 'Lòt rekèy' : 'Autres recueils'}
+                {language === 'kr' ? 'Chwazi yon rekèy' : 'Choisir un recueil'}
               </label>
               <div className="relative w-full sm:max-w-md">
                 <select
-                  id="hymnal-section"
-                  value={
-                    selectedSection === 'all'
-                      ? 'all'
-                      : selectedSection === 'CE_ALL' || selectedSection === 'CE_FR' || selectedSection === 'CE_KR'
-                        ? 'none'
-                        : selectedSection
-                  }
+                  id="hymnal-collection"
+                  value={selectedCollectionId}
                   onChange={event => {
-                    const value = event.target.value;
-                    const section = HYMNAL_SECTIONS.find(item => item.code === value);
-                    setSelectedSection(value === 'all' ? 'all' : section?.code ?? 'CE_ALL');
+                    setSelectedCollectionId(event.target.value);
+                    setCollectionLanguage('all');
                   }}
                   className="min-h-11 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-semibold text-slate-800 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 >
-                  <option value="none">
-                    — Chants d'Espérance —
-                  </option>
                   <option value="all">
-                    {language === 'kr' ? 'Tout rekèy yo' : 'Tous les recueils'}
+                    {language === 'kr' ? 'Tout rekèy yo — Global' : 'Tous les recueils — Global'}
                   </option>
-                  {HYMNAL_SECTIONS.filter(section => section.code !== 'CE_FR' && section.code !== 'CE_KR').map(section => (
-                    <option key={section.code} value={section.code}>
-                      {language === 'kr' ? section.labelKr : section.labelFr}
+                  {HYMNAL_COLLECTIONS.map(collection => (
+                    <option key={collection.id} value={collection.id}>
+                      {language === 'kr' ? collection.labelKr : collection.labelFr} — Global
                     </option>
                   ))}
                 </select>
@@ -903,6 +873,33 @@ export const SongsView: React.FC<SongsViewProps> = ({
                 />
               </div>
             </div>
+            {selectedCollection?.frenchCodes && selectedCollection.creoleCodes && (
+              <div
+                role="group"
+                aria-label={language === 'kr' ? 'Chwazi lang kantik yo' : 'Filtrer par langue'}
+                className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-900 sm:ml-auto sm:w-fit"
+              >
+                {([
+                  { value: 'all', labelFr: 'Global', labelKr: 'Global' },
+                  { value: 'fr', labelFr: 'Français', labelKr: 'Fransè' },
+                  { value: 'kr', labelFr: 'Créole', labelKr: 'Kreyòl' },
+                ] as const).map(option => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={collectionLanguage === option.value}
+                    onClick={() => setCollectionLanguage(option.value)}
+                    className={`min-h-10 rounded-lg px-3 text-xs font-semibold transition ${
+                      collectionLanguage === option.value
+                        ? 'bg-[#12263F] text-amber-300 shadow-sm'
+                        : 'text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {language === 'kr' ? option.labelKr : option.labelFr}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <p aria-live="polite" className="flex items-center gap-2 px-1 text-[11px] text-slate-500 dark:text-slate-400">
             <span
@@ -911,11 +908,7 @@ export const SongsView: React.FC<SongsViewProps> = ({
                 backgroundColor: selectedSectionInfo ? getHymnalSectionColor(selectedSectionInfo.code) : '#B7791F',
               }}
             />
-            {selectedSectionInfo
-              ? `${language === 'kr' ? selectedSectionInfo.labelKr : selectedSectionInfo.labelFr} · ${selectedSectionCount} ${language === 'kr' ? 'chant' : 'chant(s)'}`
-              : selectedSection === 'CE_ALL'
-                ? `${language === 'kr' ? "Tout kantik Chants d'Espérance yo, klase pa nimewo" : "Tous les chants d'Espérance, classés par numéro"} · ${selectedSectionCount} chant(s)`
-                : `${language === 'kr' ? 'Tout chant yo ansanm' : 'Tous les chants réunis'} · ${selectedSectionCount} chant(s)`}
+            {`${songsSummary} · ${selectedSectionCount} ${language === 'kr' ? 'chant' : 'chant(s)'} · ${language === 'kr' ? 'klase pa nimewo' : 'classés par numéro'}`}
           </p>
 
           {/* Category Filter Pills */}
@@ -959,14 +952,14 @@ export const SongsView: React.FC<SongsViewProps> = ({
                           {song.title}
                         </h4>
                         <p className="flex items-center gap-1.5 text-xs text-slate-400 line-clamp-1 mt-0.5">
-                          {selectedSection !== 'CE_ALL' && (
+                          {!isGlobalView && (
                             <span
                               className="inline-block h-2 w-2 shrink-0 rounded-full"
                               style={{ backgroundColor: getHymnalSectionColor(song.sectionCode) }}
                             />
                           )}
                           <span className="truncate">
-                            {selectedSection === 'CE_ALL' ? song.verses[0]?.text[0] : `${song.section} • ${song.verses[0]?.text[0]}`}
+                            {isGlobalView ? song.verses[0]?.text[0] : `${song.section} • ${song.verses[0]?.text[0]}`}
                           </span>
                         </p>
                       </div>

@@ -27,6 +27,26 @@ export const HYMNAL_SECTIONS: { code: HymnalSection; labelFr: string; labelKr: s
   { code: 'NOUVO_KE', labelFr: 'Nouvo Kè & Chœurs de Louange', labelKr: 'Nouvo Kè & Koral Louwanj', short: 'KÈ' },
 ];
 
+export const HYMNAL_COLLECTIONS: {
+  id: string;
+  labelFr: string;
+  labelKr: string;
+  sectionCodes: HymnalSection[];
+  frenchCodes?: HymnalSection[];
+  creoleCodes?: HymnalSection[];
+}[] = [
+  { id: 'CE', labelFr: "Chants d'Espérance", labelKr: "Chants d'Espérance", sectionCodes: ['CE_FR', 'CE_KR'], frenchCodes: ['CE_FR'], creoleCodes: ['CE_KR'] },
+  { id: 'EE', labelFr: 'Échos des Élus', labelKr: 'Eko Eli yo', sectionCodes: ['EE_FR', 'EE_KR'], frenchCodes: ['EE_FR'], creoleCodes: ['EE_KR'] },
+  { id: 'GA', labelFr: "Gloire à l'Agneau", labelKr: 'Glwa pou Ti Mouton an', sectionCodes: ['GA_FR', 'GA_KR'], frenchCodes: ['GA_FR'], creoleCodes: ['GA_KR'] },
+  { id: 'HC', labelFr: 'Haïti Chante', labelKr: 'Ayiti Chante', sectionCodes: ['HC_FR', 'HC_KR', 'HAITI_CHANTE'], frenchCodes: ['HC_FR'], creoleCodes: ['HC_KR'] },
+  { id: 'MJ', labelFr: 'Mélodies Joyeuses', labelKr: 'Melodi Kè Kontan', sectionCodes: ['MJ_FR', 'MJ_KR', 'MELODIES_FR', 'MELODIES_KR'], frenchCodes: ['MJ_FR', 'MELODIES_FR'], creoleCodes: ['MJ_KR', 'MELODIES_KR'] },
+  { id: 'OR', labelFr: "L'Ombre du Réveil", labelKr: 'Lonbraj Reveye a', sectionCodes: ['OR_FR', 'OR_KR'], frenchCodes: ['OR_FR'], creoleCodes: ['OR_KR'] },
+  { id: 'RN', labelFr: 'Réveillons-Nous', labelKr: 'Annou Reveye', sectionCodes: ['RN_FR', 'RN_KR'], frenchCodes: ['RN_FR'], creoleCodes: ['RN_KR'] },
+  { id: 'RNC', labelFr: 'Réveillons-Nous Chrétiens', labelKr: 'Annou Reveye Kretyen', sectionCodes: ['RNC_FR', 'RNC_KR', 'REVEILLONS_NOUS'], frenchCodes: ['RNC_FR'], creoleCodes: ['RNC_KR'] },
+  { id: 'VR', labelFr: 'La Voix du Réveil', labelKr: 'Vwa Reveye a', sectionCodes: ['VR_FR', 'VR_KR', 'VOIX_DU_REVEIL'], frenchCodes: ['VR_FR'], creoleCodes: ['VR_KR'] },
+  { id: 'NOUVO_KE', labelFr: 'Nouvo Kè & Chœurs de Louange', labelKr: 'Nouvo Kè & Koral Louwanj', sectionCodes: ['NOUVO_KE'] },
+];
+
 const HYMNAL_SECTION_COLORS: Record<HymnalSection, string> = {
   CE_FR: '#2563EB',
   CE_KR: '#06B6D4',
