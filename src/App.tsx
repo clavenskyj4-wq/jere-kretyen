@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Header } from './components/layout/Header';
 import { BottomNavigation, TabType } from './components/layout/BottomNavigation';
 import { HomeView } from './components/home/HomeView';
@@ -19,7 +19,7 @@ import { AppPalette, storageService } from './services/storageService';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { Language, Song } from './types';
 import { Download, WifiOff, X } from 'lucide-react';
-import { ANDROID_BUILD_WORKFLOW_URL, AppUpdateInfo, checkForAppUpdate } from './services/appUpdateService';
+import { ANDROID_APK_DOWNLOAD_URL, AppUpdateInfo, checkForAppUpdate } from './services/appUpdateService';
 import { Capacitor } from '@capacitor/core';
 import { OfflineWelcome } from './components/layout/OfflineWelcome';
 import {
@@ -34,6 +34,8 @@ export default function App() {
   const [currentTab, setCurrentTab] = useState<TabType>('home');
   const [showAdmin, setShowAdmin] = useState(false);
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
+  const [showAppUpdateDialog, setShowAppUpdateDialog] = useState(false);
+  const lastNotifiedBuildId = useRef<string | null>(null);
   const [showOfflineWelcome, setShowOfflineWelcome] = useState(() => {
     try {
       return localStorage.getItem(OFFLINE_PREPARATION_STORAGE_KEY) !== OFFLINE_PREPARATION_VERSION;
@@ -61,15 +63,49 @@ export default function App() {
 
   useEffect(() => {
     if (Capacitor.getPlatform() !== 'android') return;
-    const controller = new AbortController();
-    void checkForAppUpdate(controller.signal)
-      .then(setAppUpdate)
-      .catch(error => {
-        if (!controller.signal.aborted) {
+    let active = true;
+    let checking = false;
+    let controller: AbortController | null = null;
+
+    const checkUpdate = async () => {
+      if (!active || checking || !navigator.onLine || document.visibilityState === 'hidden') return;
+      checking = true;
+      const currentController = new AbortController();
+      controller = currentController;
+      try {
+        const update = await checkForAppUpdate(currentController.signal);
+        if (!active) return;
+        setAppUpdate(update);
+        if (update && lastNotifiedBuildId.current !== update.buildId) {
+          lastNotifiedBuildId.current = update.buildId;
+          setShowAppUpdateDialog(true);
+        }
+      } catch (error) {
+        if (active && !currentController.signal.aborted) {
           console.warn('Impossible de vérifier les mises à jour de l’application.', error);
         }
-      });
-    return () => controller.abort();
+      } finally {
+        checking = false;
+      }
+    };
+
+    const checkWhenVisible = () => {
+      if (document.visibilityState === 'visible') void checkUpdate();
+    };
+    const intervalId = window.setInterval(() => void checkUpdate(), 15 * 60 * 1000);
+    window.addEventListener('focus', checkWhenVisible);
+    window.addEventListener('online', checkWhenVisible);
+    document.addEventListener('visibilitychange', checkWhenVisible);
+    void checkUpdate();
+
+    return () => {
+      active = false;
+      controller?.abort();
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', checkWhenVisible);
+      window.removeEventListener('online', checkWhenVisible);
+      document.removeEventListener('visibilitychange', checkWhenVisible);
+    };
   }, []);
 
   // Apply dark mode class to html document
@@ -148,6 +184,9 @@ export default function App() {
           setCurrentTab('home');
         }}
         onOpenOfflineManager={() => setCurrentTab('more')}
+        isNativeApp={Capacitor.isNativePlatform()}
+        appUpdateAvailable={Boolean(appUpdate)}
+        onOpenAppUpdate={() => setShowAppUpdateDialog(true)}
       />
 
       {/* Main Tab Content */}
@@ -225,6 +264,8 @@ export default function App() {
                 onOpenSettings={() => setCurrentTab('more')}
                 onOpenAdmin={() => setShowAdmin(true)}
                 onBack={() => setCurrentTab('home')}
+                appUpdate={appUpdate}
+                onOpenAppUpdate={() => setShowAppUpdateDialog(true)}
               />
             )}
 
@@ -251,7 +292,7 @@ export default function App() {
         language={language}
       />
 
-      {appUpdate && (
+      {appUpdate && showAppUpdateDialog && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
           <section
             role="dialog"
@@ -270,7 +311,7 @@ export default function App() {
               </div>
               <button
                 type="button"
-                onClick={() => setAppUpdate(null)}
+                onClick={() => setShowAppUpdateDialog(false)}
                 className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-white"
                 aria-label={language === 'kr' ? 'Fèmen' : 'Fermer'}
               >
@@ -297,13 +338,15 @@ export default function App() {
             <div className="flex flex-wrap justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setAppUpdate(null)}
+                onClick={() => setShowAppUpdateDialog(false)}
                 className="rounded-xl px-4 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 {language === 'kr' ? 'Pita' : 'Plus tard'}
               </button>
               <a
-                href={ANDROID_BUILD_WORKFLOW_URL}
+                href={ANDROID_APK_DOWNLOAD_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-amber-400"
               >
                 <Download className="h-4 w-4" />

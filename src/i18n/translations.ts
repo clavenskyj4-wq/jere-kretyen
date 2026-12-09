@@ -30,6 +30,8 @@ export const TRANSLATIONS = {
       title: 'À propos de Jere Kretyen',
       description: 'Une application pour lire la Bible, étudier, chanter et grandir dans la foi, même hors ligne.',
       owners: 'Développée et maintenue par ses propriétaires :',
+      newVersion: 'Nouvelle version',
+      updateButton: 'Nouvelle version disponible — voir les détails',
       share: 'Partager l’application',
       shareText: 'Découvrez Jere Kretyen : chantez, lisez et vivez la Parole.',
       shareCopied: 'Lien de l’application copié !',
@@ -164,6 +166,25 @@ export const TRANSLATIONS = {
       installApp: 'Installer l\'application (PWA)',
       installAppDesc: 'Ajoutez Jere Kretyen sur votre écran d\'accueil pour l\'utiliser sans internet'
     },
+    install: {
+      button: 'Installer',
+      guideIntro: 'Suivez ces étapes pour ajouter Jere Kretyen à votre appareil.',
+      iosTitle: 'Installer sur iPhone ou iPad',
+      iosSteps: [
+        'Ouvrez ce lien dans Safari, puis appuyez sur le bouton Partager.',
+        'Choisissez « Sur l’écran d’accueil », puis confirmez avec « Ajouter ».'
+      ],
+      androidTitle: 'Installer sur Android',
+      androidSteps: [
+        'Dans Chrome, ouvrez le menu ⋮ en haut à droite.',
+        'Appuyez sur « Installer l’application » ou « Ajouter à l’écran d’accueil ».'
+      ],
+      browserTitle: 'Installer Jere Kretyen',
+      browserSteps: [
+        'Ouvrez le menu de votre navigateur.',
+        'Choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».'
+      ]
+    },
     common: {
       close: 'Fermer',
       cancel: 'Annuler',
@@ -207,6 +228,8 @@ export const TRANSLATIONS = {
       title: 'Enfòmasyon sou Jere Kretyen',
       description: 'Yon aplikasyon pou li Labib, etidye, chante epi grandi nan lafwa, menm san entènèt.',
       owners: 'Se pwopriyetè li yo ki devlope epi kenbe aplikasyon an :',
+      newVersion: 'Nouvo vèsyon',
+      updateButton: 'Nouvo vèsyon disponib — gade detay yo',
       share: 'Pataje aplikasyon an',
       shareText: 'Dekouvri Jere Kretyen : chante, li epi viv Pawòl la.',
       shareCopied: 'Lyen aplikasyon an kopye !',
@@ -340,6 +363,25 @@ export const TRANSLATIONS = {
       aboutDesc: 'Bati pou fòtifye kominote kretyen evanjelik an Ayiti ak nan dyaspora a.',
       installApp: 'Enstale aplikasyon an (PWA)',
       installAppDesc: 'Mete Jere Kretyen sou ekran telefòn ou pou w ka sèvi avè l menm lè w pa gen entènèt'
+    },
+    install: {
+      button: 'Enstale',
+      guideIntro: 'Swiv etap sa yo pou mete Jere Kretyen sou aparèy ou.',
+      iosTitle: 'Enstale sou iPhone oswa iPad',
+      iosSteps: [
+        'Louvri lyen sa a nan Safari, epi peze bouton Pataje a.',
+        'Chwazi « Ajoute sou ekran dakèy », epi konfime ak « Ajoute ».'
+      ],
+      androidTitle: 'Enstale sou Android',
+      androidSteps: [
+        'Nan Chrome, ouvri meni ⋮ ki anlè adwat la.',
+        'Peze « Enstale aplikasyon an » oswa « Ajoute sou ekran dakèy ».'
+      ],
+      browserTitle: 'Enstale Jere Kretyen',
+      browserSteps: [
+        'Ouvri meni navigatè ou a.',
+        'Chwazi « Enstale aplikasyon an » oswa « Ajoute sou ekran dakèy ».'
+      ]
     },
     common: {
       close: 'Fèmen',

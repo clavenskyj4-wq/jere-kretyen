@@ -32,6 +32,7 @@ import { recordingStorageService, StoredAudioRecording } from '../../services/re
 import { READING_PLANS } from '../../data/readingPlans';
 import { Language, Song, UserProfile, VerseHighlight, VerseNote } from '../../types';
 import { TRANSLATIONS } from '../../i18n/translations';
+import { AppUpdateInfo } from '../../services/appUpdateService';
 
 interface PersonalSpaceViewProps {
   language: Language;
@@ -41,6 +42,8 @@ interface PersonalSpaceViewProps {
   onOpenSettings: () => void;
   onBack?: () => void;
   onOpenAdmin?: () => void;
+  appUpdate?: AppUpdateInfo | null;
+  onOpenAppUpdate?: () => void;
 }
 
 export const PersonalSpaceView: React.FC<PersonalSpaceViewProps> = ({
@@ -51,6 +54,8 @@ export const PersonalSpaceView: React.FC<PersonalSpaceViewProps> = ({
   onOpenSettings,
   onBack,
   onOpenAdmin,
+  appUpdate,
+  onOpenAppUpdate,
 }) => {
   const t = TRANSLATIONS[language];
   const [profile, setProfile] = useState<UserProfile>(() => storageService.getUserProfile());
@@ -731,6 +736,17 @@ export const PersonalSpaceView: React.FC<PersonalSpaceViewProps> = ({
               ))}
             </div>
           </div>
+
+          {appUpdate && (
+            <button
+              type="button"
+              onClick={onOpenAppUpdate}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:text-emerald-300 motion-safe:animate-pulse"
+            >
+              <RefreshCw className="h-4 w-4" />
+              {t.about.updateButton}
+            </button>
+          )}
 
           <button
             type="button"
