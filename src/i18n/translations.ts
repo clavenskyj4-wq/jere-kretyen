@@ -26,6 +26,16 @@ export const TRANSLATIONS = {
       installedBadge: 'Application installée',
       offlineReady: 'Disponible hors ligne'
     },
+    about: {
+      title: 'À propos de Jere Kretyen',
+      description: 'Une application pour lire la Bible, étudier, chanter et grandir dans la foi, même hors ligne.',
+      owners: 'Développée et maintenue par ses propriétaires :',
+      share: 'Partager l’application',
+      shareText: 'Découvrez Jere Kretyen : chantez, lisez et vivez la Parole.',
+      shareCopied: 'Lien de l’application copié !',
+      shareError: 'Impossible de partager ou de copier le lien.',
+      rights: 'Tous droits réservés.'
+    },
     bible: {
       title: 'Sainte Bible',
       subtitle: 'Version Louis Segond 1910',
@@ -192,6 +202,16 @@ export const TRANSLATIONS = {
       trackProgress: 'Gade kote w rive',
       installedBadge: 'Aplikasyon enstale',
       offlineReady: 'Mache san entènèt'
+    },
+    about: {
+      title: 'Enfòmasyon sou Jere Kretyen',
+      description: 'Yon aplikasyon pou li Labib, etidye, chante epi grandi nan lafwa, menm san entènèt.',
+      owners: 'Se pwopriyetè li yo ki devlope epi kenbe aplikasyon an :',
+      share: 'Pataje aplikasyon an',
+      shareText: 'Dekouvri Jere Kretyen : chante, li epi viv Pawòl la.',
+      shareCopied: 'Lyen aplikasyon an kopye !',
+      shareError: 'Nou pa kapab pataje oswa kopye lyen an.',
+      rights: 'Tout dwa rezève.'
     },
     bible: {
       title: 'Labib Sen an',

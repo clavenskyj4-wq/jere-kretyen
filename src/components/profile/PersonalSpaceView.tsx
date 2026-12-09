@@ -23,6 +23,7 @@ import {
   Settings,
   ChevronLeft,
   ShieldAlert,
+  Mail,
 } from 'lucide-react';
 import { storageService } from '../../services/storageService';
 import { songService } from '../../services/songService';
@@ -74,6 +75,35 @@ export const PersonalSpaceView: React.FC<PersonalSpaceViewProps> = ({
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 2500);
+  };
+
+  const handleShareApp = async () => {
+    const shareUrl = 'https://clavenskyj4-wq.github.io/jere-kretyen/';
+    const shareText = t.about.shareText;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: t.appName,
+          text: shareText,
+          url: shareUrl,
+        });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        console.warn('Le partage de l’application a échoué.', error);
+      }
+    }
+
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Le presse-papiers n’est pas disponible dans ce navigateur.');
+      }
+      await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+      showToast(t.about.shareCopied);
+    } catch (error) {
+      console.error('Impossible de partager ou copier le lien de l’application.', error);
+      showToast(t.about.shareError);
+    }
   };
 
   useEffect(() => {
@@ -671,6 +701,52 @@ export const PersonalSpaceView: React.FC<PersonalSpaceViewProps> = ({
           </div>
         </div>
       )}
+
+      <footer className="overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 shadow-sm dark:border-slate-800 dark:from-[#0D1C30] dark:to-[#101f33]">
+        <div className="space-y-4 p-5 sm:p-6">
+          <div className="flex items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <BookOpen className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <h4 className="font-bold text-sm text-slate-900 dark:text-white">{t.about.title}</h4>
+              <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{t.about.description}</p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200/80 bg-white/70 p-3 dark:border-slate-700/80 dark:bg-slate-900/40">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              {t.about.owners}
+            </p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {['clavenskyj4@gmail.com', 'manofthetech22@gmail.com'].map(email => (
+                <a
+                  key={email}
+                  href={`mailto:${email}`}
+                  className="flex min-w-0 items-center gap-2 rounded-lg text-xs font-medium text-slate-700 transition hover:text-amber-600 dark:text-slate-300 dark:hover:text-amber-400"
+                >
+                  <Mail className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                  <span className="break-all">{email}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void handleShareApp()}
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#12263F] px-4 py-2.5 text-sm font-bold text-amber-300 shadow-sm transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+          >
+            <Share2 className="h-4 w-4" />
+            {t.about.share}
+          </button>
+        </div>
+        <div className="border-t border-slate-200/80 px-5 py-3 text-center dark:border-slate-700/80 sm:px-6">
+          <p className="text-[10px] text-slate-500 dark:text-slate-400">
+            © {new Date().getFullYear()} Jere Kretyen. {t.about.rights}
+          </p>
+        </div>
+      </footer>
 
       {/* Edit Profile Modal */}
       {isEditingProfile && (
